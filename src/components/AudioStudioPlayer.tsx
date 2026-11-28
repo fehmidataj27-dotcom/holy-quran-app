@@ -15,7 +15,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { isAudioCached, cacheAudioOffline, getCachedAudioUrl } from '../utils/audioCache';
-import { getReciterSurahUrl } from '../utils/reciterAudioHelper';
+import { getReciterSurahUrl, getReciterFallbackUrl } from '../utils/reciterAudioHelper';
 
 interface AudioStudioPlayerProps {
   currentReciter: Reciter;
@@ -51,6 +51,7 @@ export const AudioStudioPlayer: React.FC<AudioStudioPlayerProps> = ({
   const [playableSrc, setPlayableSrc] = useState<string>('');
   const [surahNotAvailable, setSurahNotAvailable] = useState<boolean>(false);
   const [audioError, setAudioError] = useState<boolean>(false);
+  const hasTriedFallbackRef = useRef<boolean>(false);
 
   // ─── Compute the right URL for this reciter + surah ───────────────────────
   const rawAudioUrl = getReciterSurahUrl(
@@ -62,6 +63,7 @@ export const AudioStudioPlayer: React.FC<AudioStudioPlayerProps> = ({
   // ─── Whenever reciter OR surah changes → reset & load new src immediately ─
   useEffect(() => {
     let cancelled = false;
+    hasTriedFallbackRef.current = false;
 
     // Reset all state for new surah
     setSurahNotAvailable(false);
@@ -170,7 +172,17 @@ export const AudioStudioPlayer: React.FC<AudioStudioPlayerProps> = ({
 
   const handleError = () => {
     setIsLoadingAudio(false);
-    // If audio fails to load (404 / network error) → mark as not available
+    // If primary server failed, attempt immediate automatic fallback to alternate high-availability mirror
+    if (!hasTriedFallbackRef.current) {
+      hasTriedFallbackRef.current = true;
+      const fallback = getReciterFallbackUrl(currentReciter.id, currentSurah.number);
+      if (fallback && fallback !== playableSrc) {
+        setPlayableSrc(fallback);
+        return;
+      }
+    }
+
+    // If both failed or no fallback available → mark as not available
     if (playableSrc) {
       setAudioError(true);
       setSurahNotAvailable(true);

@@ -25,7 +25,7 @@ import { getSurahStartPage } from './data/surahPages';
 import { getPageMeta } from './data/pageMeta';
 import { Home } from 'lucide-react';
 import { getAyahAudioUrl } from './utils/ayahAudioHelper';
-import { fetchSurahTimings, VerseTiming } from './utils/timingService';
+import { fetchSurahTimings, VerseTiming, RECITER_QDC_TIMING_MAP } from './utils/timingService';
 import {
   Menu,
   Sparkles,
@@ -205,8 +205,9 @@ export const App: React.FC = () => {
     setVerseTimings([]);
     lastScrolledAyahRef.current = null;
 
-    if (selectedReciter.qdcReciterId) {
-      fetchSurahTimings(selectedReciter.qdcReciterId, selectedSurah.number).then(timings => {
+    const qdcId = selectedReciter.qdcReciterId || RECITER_QDC_TIMING_MAP[selectedReciter.id];
+    if (qdcId) {
+      fetchSurahTimings(qdcId, selectedSurah.number).then(timings => {
         if (!cancelled && timings && timings.length > 0) {
           setVerseTimings(timings);
         }
@@ -214,7 +215,7 @@ export const App: React.FC = () => {
     }
 
     return () => { cancelled = true; };
-  }, [selectedReciter.qdcReciterId, selectedSurah.number]);
+  }, [selectedReciter.id, selectedReciter.qdcReciterId, selectedSurah.number]);
 
   // Load Urdu translation
   useEffect(() => {

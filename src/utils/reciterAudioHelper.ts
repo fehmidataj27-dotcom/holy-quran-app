@@ -13,7 +13,6 @@ import { OMAR_ZIAUDDIN_MAP } from '../data/omarZiauddinMap';
 export const SPECIAL_RECITER_SURAHS: Record<string, Record<number, string>> = {
 
   // ─── Qari Abdul Rahman Mossad ──────────────────────────────────────────────
-  // Has specific surahs scattered across archive.org items (not a full collection)
   abdul_rahman_mossad: {
     1:   'https://ia601600.us.archive.org/9/items/1_20250825_202508/1.mp3',
     2:   'https://ia800109.us.archive.org/31/items/a2025112aaaaa5/%D8%AA%D9%84%D8%A7%D9%88%D8%A9%20%D9%85%D9%86%20%D8%B3%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D8%A8%D9%82%D8%B1%D8%A9%20%20%D8%B9%D8%A8%D8%AF%20%D8%A7%D9%84%D8%B1%D8%AD%D9%85%D9%86%20%D9%85%D8%B3%D8%B9%D8%AF%20%202024.mp3',
@@ -32,7 +31,6 @@ export const SPECIAL_RECITER_SURAHS: Record<string, Record<number, string>> = {
   },
 
   // ─── Ridjaal Ahmed ─────────────────────────────────────────────────────────
-  // Indonesian reciter known for emotional soothing viral recitations
   ridjal_ahmad: {
     2:  'https://archive.org/download/ridjal-ahmed/02%20Surath%20Al%20Baqara.mp3',
     13: 'https://archive.org/download/ridjal-ahmed/13%20Surath%20Al-Rad.mp3',
@@ -51,13 +49,7 @@ export const SPECIAL_RECITER_SURAHS: Record<string, Record<number, string>> = {
 };
 
 /**
- * Returns the exact playable URL for a given reciter + surah.
- * Returns '' (empty string) when the surah is not available for this reciter.
- *
- * Logic:
- *  1. If reciter has SPECIAL_ONLY serverUrl → only return mapped surahs
- *  2. If reciter has a special override for this surah → return that
- *  3. Otherwise → standard 3-digit folder pattern: serverUrl + '001.mp3'
+ * Returns primary playable URL for reciter + surah
  */
 export function getReciterSurahUrl(
   reciterId: string,
@@ -120,4 +112,38 @@ export function getReciterSurahUrl(
   // Standard 3-digit padded surah numbering (001.mp3, 025.mp3)
   const surahPadded = String(surahNumber).padStart(3, '0');
   return `${base}${surahPadded}.mp3`;
+}
+
+/**
+ * Returns alternative fallback URL if primary server experiences network glitch
+ */
+export function getReciterFallbackUrl(
+  reciterId: string,
+  surahNumber: number
+): string | null {
+  const surahPadded = String(surahNumber).padStart(3, '0');
+
+  // Fast stable global CDNs (mp3quran.net & everyayah) as fallback
+  switch (reciterId) {
+    case 'mishary_alafasy':
+      return `https://server8.mp3quran.net/afs/${surahPadded}.mp3`;
+    case 'abdul_rahman_sudais':
+      return `https://server11.mp3quran.net/sds/${surahPadded}.mp3`;
+    case 'saud_shuraim':
+      return `https://server7.mp3quran.net/shur/${surahPadded}.mp3`;
+    case 'yasser_dossary':
+      return `https://server11.mp3quran.net/yasser/${surahPadded}.mp3`;
+    case 'abdulbasit_murattal':
+      return `https://server7.mp3quran.net/basit/${surahPadded}.mp3`;
+    case 'abdulbasit_mujawwad':
+      return `https://server7.mp3quran.net/basit/Almusshaf-Al-Mojawwad/${surahPadded}.mp3`;
+    case 'mahmoud_khalil_alhusary':
+      return `https://server13.mp3quran.net/husr/${surahPadded}.mp3`;
+    case 'mohammed_siddiq_minshawi':
+      return `https://server10.mp3quran.net/minsh/${surahPadded}.mp3`;
+    case 'maher_almuaiqly':
+      return `https://server12.mp3quran.net/maher/${surahPadded}.mp3`;
+    default:
+      return null;
+  }
 }

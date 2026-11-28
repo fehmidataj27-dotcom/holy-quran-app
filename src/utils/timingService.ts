@@ -9,6 +9,29 @@ export interface VerseTiming {
 const timingCache: Record<string, VerseTiming[]> = {};
 
 /**
+ * Universal Reciter ID mapping for official Quran.com CDN segment timings
+ * All major reciters have precise millisecond segment timings available on api.qurancdn.com!
+ */
+export const RECITER_QDC_TIMING_MAP: Record<string, number> = {
+  abdul_rahman_sudais: 3,
+  mishary_alafasy: 7,
+  saud_shuraim: 10,
+  yasser_dossary: 97,
+  maher_almuaiqly: 4,
+  bandar_baleela: 12,
+  ali_alhudhaify: 5,
+  abdullah_aljuhany: 8,
+  nasser_alqatami: 11,
+  saad_alghamdi: 1,
+  abdulbasit_murattal: 2,
+  mahmoud_khalil_alhusary: 6,
+  mohammed_siddiq_minshawi: 9,
+  mohammed_ayyoub: 92,
+  idrees_abkar: 114,
+  khalid_aljalil: 120,
+};
+
+/**
  * Fetch official verified millisecond verse timings from Quran.com CDN
  */
 export async function fetchSurahTimings(
