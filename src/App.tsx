@@ -446,13 +446,20 @@ export const App: React.FC = () => {
       });
 
       const isSpecialSurah = selectedSurah.number === 1 || selectedSurah.number === 9;
-      const bismillahOffset = isSpecialSurah ? 0 : 3.5;
-      const effectiveTime = Math.max(0, currentTimeSec - bismillahOffset);
-      const effectiveDuration = Math.max(1, durationSec - bismillahOffset);
-      const target = (effectiveTime / effectiveDuration) * totalLen;
-      let matchedIdx = cumulativeLengths.findIndex(cum => cum >= target);
-      if (matchedIdx === -1) matchedIdx = ayahs.length - 1;
-      activeNum = ayahs[matchedIdx].numberInSurah;
+      // Most internet recordings have a full Bismillah recitation at the start (approx 7.5 to 8.5 seconds)
+      const bismillahOffset = isSpecialSurah ? 0 : 8.0;
+
+      if (!isSpecialSurah && currentTimeSec < bismillahOffset) {
+        // Reciter is reciting Bismillah before ayah 1 begins
+        activeNum = 1;
+      } else {
+        const effectiveTime = Math.max(0, currentTimeSec - bismillahOffset);
+        const effectiveDuration = Math.max(1, durationSec - bismillahOffset);
+        const target = (effectiveTime / effectiveDuration) * totalLen;
+        let matchedIdx = cumulativeLengths.findIndex(cum => cum >= target);
+        if (matchedIdx === -1) matchedIdx = ayahs.length - 1;
+        activeNum = ayahs[matchedIdx].numberInSurah;
+      }
     }
 
     if (activeNum && activeNum !== lastScrolledAyahRef.current) {
