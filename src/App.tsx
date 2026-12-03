@@ -436,27 +436,32 @@ export const App: React.FC = () => {
         activeNum = currentVt.verseNumber;
       }
     } else if (durationSec > 0 && ayahs.length > 0) {
-      // Intelligent text-length weighted sync for reciters without timing API
-      let totalLen = 0;
-      const cumulativeLengths = ayahs.map(a => {
-        // Strip tashkeel and spaces for accurate pronunciation weight
-        const pureLen = (a.text || '').replace(/[\s\u064B-\u065F\u0670]/g, '').length || 15;
-        totalLen += pureLen;
-        return totalLen;
+      // High-precision acoustic sync: letter count + per-verse pause weight
+      let totalWeight = 0;
+      const cumulativeWeights = ayahs.map(a => {
+        let text = a.text || '';
+        // Strip Bismillah if prepended to ayah 1
+        if (a.numberInSurah === 1) {
+          text = text.replace(/^بِسْمِ\s*ٱللَّهِ\s*ٱلرَّحْمَٰنِ\s*ٱلرَّحِيمِ\s*/, '');
+        }
+        const pureLen = text.replace(/[\s\u064B-\u065F\u0670]/g, '').length || 15;
+        // Each verse ending pause ≈ 26 phonetic char duration in tarteel recitation
+        const pauseWeight = 26;
+        totalWeight += pureLen + pauseWeight;
+        return totalWeight;
       });
 
       const isSpecialSurah = selectedSurah.number === 1 || selectedSurah.number === 9;
-      // Most internet recordings have a full Bismillah recitation at the start (approx 7.5 to 8.5 seconds)
-      const bismillahOffset = isSpecialSurah ? 0 : 8.0;
+      // Full Bismillah + pause ≈ 13 seconds for slow reciters
+      const bismillahOffset = isSpecialSurah ? 0 : 13.0;
 
       if (!isSpecialSurah && currentTimeSec < bismillahOffset) {
-        // Reciter is reciting Bismillah before ayah 1 begins
         activeNum = 1;
       } else {
         const effectiveTime = Math.max(0, currentTimeSec - bismillahOffset);
         const effectiveDuration = Math.max(1, durationSec - bismillahOffset);
-        const target = (effectiveTime / effectiveDuration) * totalLen;
-        let matchedIdx = cumulativeLengths.findIndex(cum => cum >= target);
+        const target = (effectiveTime / effectiveDuration) * totalWeight;
+        let matchedIdx = cumulativeWeights.findIndex(cum => cum >= target);
         if (matchedIdx === -1) matchedIdx = ayahs.length - 1;
         activeNum = ayahs[matchedIdx].numberInSurah;
       }
