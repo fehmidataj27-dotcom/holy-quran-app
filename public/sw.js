@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quran-app-core-v13';
+const CACHE_NAME = 'quran-app-core-v14';
 const IMAGE_CACHE = 'quran-mushaf-images-v6';
 
 const MIN_PAGE = 2;
@@ -221,3 +221,26 @@ async function startFastBackgroundCaching() {
     isCachingActive = false;
   }
 }
+
+// 4. Notification Click Event: Open or focus the app and navigate to the target section
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || '/';
+
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if ('focus' in client) {
+          client.focus();
+          if ('navigate' in client) {
+            return client.navigate(targetUrl);
+          }
+          return;
+        }
+      }
+      if (clients.openWindow) {
+        return clients.openWindow(targetUrl);
+      }
+    })
+  );
+});

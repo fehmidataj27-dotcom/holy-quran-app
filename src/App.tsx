@@ -73,7 +73,19 @@ function getSavedSurah(): Surah {
 
 export const App: React.FC = () => {
   // Navigation View State: 'home' | 'quran' | 'prayer_times' | 'juz_index' | 'surah_index' | 'bookmarks'
-  const [currentView, setCurrentView] = useState<'home' | 'quran' | 'prayer_times' | 'juz_index' | 'surah_index' | 'bookmarks' | 'mushaf_page' | 'adhkar'>('home');
+  const [currentView, setCurrentView] = useState<'home' | 'quran' | 'prayer_times' | 'juz_index' | 'surah_index' | 'bookmarks' | 'mushaf_page' | 'adhkar'>(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const view = params.get('view');
+      const validViews = ['home', 'quran', 'prayer_times', 'juz_index', 'surah_index', 'bookmarks', 'mushaf_page', 'adhkar'];
+      if (view && validViews.includes(view)) {
+        return view as any;
+      }
+    } catch {
+      // ignore
+    }
+    return 'home';
+  });
   const [currentMushafPage, setCurrentMushafPage] = useState<number>(1);
   const [isAdmissionModalOpen, setIsAdmissionModalOpen] = useState<boolean>(() => {
     try {

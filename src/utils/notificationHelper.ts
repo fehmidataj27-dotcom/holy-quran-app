@@ -82,6 +82,15 @@ export function sendNotification(title: string, body: string, tag: string = 'gen
     return;
   }
 
+  let targetUrl = '/';
+  if (tag.includes('adhkar')) {
+    targetUrl = '/?view=adhkar';
+  } else if (tag.startsWith('prayer-')) {
+    targetUrl = '/?view=prayer_times';
+  } else if (tag === 'daily-ayah') {
+    targetUrl = '/?view=home';
+  }
+
   try {
     if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
       navigator.serviceWorker.ready.then((reg) => {
@@ -91,21 +100,29 @@ export function sendNotification(title: string, body: string, tag: string = 'gen
           badge: '/icons/icon-192x192.png',
           tag,
           vibrate: [200, 100, 200] as any,
-          data: { url: '/' },
+          data: { url: targetUrl },
         } as any);
       }).catch(() => {
-        new Notification(title, {
+        const n = new Notification(title, {
           body,
           icon: '/playstore_assets/app_icon_512x512.png',
           tag,
         });
+        n.onclick = () => {
+          window.focus();
+          window.location.href = targetUrl;
+        };
       });
     } else {
-      new Notification(title, {
+      const n = new Notification(title, {
         body,
         icon: '/playstore_assets/app_icon_512x512.png',
         tag,
       });
+      n.onclick = () => {
+        window.focus();
+        window.location.href = targetUrl;
+      };
     }
   } catch (e) {
     // fallback or silent fail
