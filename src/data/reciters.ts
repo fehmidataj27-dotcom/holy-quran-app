@@ -381,5 +381,16 @@ export const RECITERS_LIST: Reciter[] = [
     description: 'القارئ الإندونيسي الفيروسي، صوت ملائكي هادئ ومؤثر',
     hasFullQuran: false,
     availableSurahs: [2, 13, 36, 50, 56, 62, 68, 69, 71, 72, 75, 76, 89]
+  },
+  {
+    id: 'abdullah_qarafi',
+    name: 'Sheikh Abdullah Al-Qurafi (عبد الله القرافي)',
+    arabicName: 'الشيخ عبد الله القرافي',
+    style: 'تلاوة خاشعة ومؤثرة (مرتل)',
+    category: 'Haramain',
+    serverUrl: 'https://cdn.mp3quran.net/audio/abdullah-qarafi/r1',
+    bitrate: '128 kbps',
+    description: 'قارئ سعودي متميز بصوت ندي وتلاوة خاشعة (مصحف كامل)',
+    hasFullQuran: true
   }
 ];
