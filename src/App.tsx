@@ -457,20 +457,21 @@ export const App: React.FC = () => {
           text = text.replace(/^بِسْمِ\s*ٱللَّهِ\s*ٱلرَّحْمَٰنِ\s*ٱلرَّحِيمِ\s*/, '');
         }
         const pureLen = text.replace(/[\s\u064B-\u065F\u0670]/g, '').length || 15;
-        // Each verse ending pause ≈ 26 phonetic char duration in tarteel recitation
-        const pauseWeight = 26;
+        // Each verse ending pause ≈ 35 phonetic char duration in tarteel recitation
+        const pauseWeight = 35;
         totalWeight += pureLen + pauseWeight;
         return totalWeight;
       });
 
       const isSpecialSurah = selectedSurah.number === 1 || selectedSurah.number === 9;
-      // Full Bismillah + pause ≈ 13 seconds for slow reciters
-      const bismillahOffset = isSpecialSurah ? 0 : 13.0;
+      // Full Bismillah + pause ≈ 15 seconds for slow reciters
+      const bismillahOffset = isSpecialSurah ? 0 : 15.0;
 
       if (!isSpecialSurah && currentTimeSec < bismillahOffset) {
         activeNum = 1;
       } else {
-        const effectiveTime = Math.max(0, currentTimeSec - bismillahOffset);
+        // Subtract 1.5s reaction buffer so highlight never jumps ahead of the Qari
+        const effectiveTime = Math.max(0, currentTimeSec - bismillahOffset - 1.5);
         const effectiveDuration = Math.max(1, durationSec - bismillahOffset);
         const target = (effectiveTime / effectiveDuration) * totalWeight;
         let matchedIdx = cumulativeWeights.findIndex(cum => cum >= target);
